@@ -23,6 +23,30 @@ Begleitet das Roadmap-Thema „Deploy auf Sicherheits-Design-Fehler prüfen" (Ph
 2. Erst dann `SECURE_HTTPS=True` in die `.env` setzen und neu deployen.
 3. Verifizieren: `curl -I https://fair.neoprehn.de/` zeigt
    `Strict-Transport-Security`, Login funktioniert, **keine** Redirect-Schleife.
+- **Content-Security-Policy (CSP)** – `config/csp.py`, Betriebsart per `CSP_MODE`
+  in der `.env`: `off` | `report-only` (**Standard**, blockiert nichts, Verstöße
+  stehen nur in der Browser-Konsole) | `enforce`. Nur ein ausdrückliches `off`
+  schaltet die CSP ab; ein unbekannter Wert (Tippfehler) fällt auf `report-only`
+  zurück.
+  - **Skripte (der eigentliche Schutz):** `script-src 'self'` + Nonce je Anfrage
+    + nur die zwei genutzten CDN-Pfade (Bootstrap 5.3.3, Plotly 2.35.2). Kein
+    `'unsafe-inline'`, kein `'unsafe-eval'`. Jeder Inline-`<script>` braucht
+    `nonce="{{ csp_nonce }}"` – ein Test (`tests/test_csp.py`) schlägt an, wenn
+    ein neues Template das vergisst. Inline-Event-Handler (`onclick=` …) und
+    `javascript:`-URLs sind verboten (ebenfalls per Test abgesichert).
+  - **Weitere Direktiven:** `object-src 'none'`, `base-uri 'self'`,
+    `form-action 'self'`, `frame-ancestors 'none'`, `connect-src 'self'`.
+  - **Bewusste Einschränkung:** `style-src` erlaubt `'unsafe-inline'` (rund 100
+    `style=`-Attribute, Plotly fügt Styles ein). Das Risiko ist deutlich kleiner
+    als bei Skripten. Folgearbeit: Inline-Styles in CSS-Klassen überführen, dann
+    kann `'unsafe-inline'` entfallen.
+  - **Auf dem Server einschalten:** (1) Deploy mit Standard `report-only`;
+    (2) Seiten durchklicken (Login, Szenario anlegen/ansehen, Berechnung, Ergebnis
+    mit Diagrammen, FAIR-CAM, Admin) und in der Browser-Konsole auf
+    „Content Security Policy"-Meldungen achten; (3) erst bei null Meldungen
+    `CSP_MODE=enforce` in die `.env` und neu starten.
+  - Lokal geprüft (Chromium, `enforce`): 11 Seiten und ein Plotly-Diagramm ohne
+    Verletzung.
 - Bereits vorhanden: TLS-Proxy-Header (`SECURE_PROXY_SSL_HEADER`),
   `CSRF_TRUSTED_ORIGINS`, App-weite **Login-Pflicht**, CSRF-/Clickjacking-
   Middleware, rollenbasierte Rechte (403) + UI-Gating.
@@ -56,10 +80,10 @@ Begleitet das Roadmap-Thema „Deploy auf Sicherheits-Design-Fehler prüfen" (Ph
       `AXES_FAILURE_LIMIT=5` Fehlversuchen (Username+IP) für
       `AXES_COOLOFF_TIME=1` Stunde – greift für `/accounts/login/` und
       `/admin/login/` gleichermaßen (gleicher Auth-Backend-Stack).
-- [ ] **Content-Security-Policy (CSP):** derzeit viele Inline-Styles/-Skripte
-      und CDN-Einbindungen (Bootstrap/Plotly). Eine wirksame CSP braucht
-      Nonces/Refactoring – als eigener Slice (sonst nur zahnlos mit
-      `unsafe-inline`).
+- [~] **Content-Security-Policy (CSP):** im Code umgesetzt (Nonce-basiert für
+      Skripte, siehe „Im Code umgesetzt"). Offen: auf dem Server erst
+      `report-only` prüfen, dann `CSP_MODE=enforce` setzen; später Inline-Styles
+      abbauen, um `style-src 'unsafe-inline'` zu entfernen.
 - [x] **Dependency-Audit** (`pip-audit`) – siehe Abschnitt
       „Dependency-Audit" unten.
 

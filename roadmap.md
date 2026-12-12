@@ -119,9 +119,13 @@ Token-effizient (Screenshots sparsam, Dateien nicht doppelt lesen).
 Phase 9 ist bis auf einen Punkt komplett erledigt (siehe `ROADMAP-ARCHIV.md`).
 Offen ist nur noch:
 - [~] Deploy auf Sicherheits-Design-Fehler prüfen: **CSP** (Content-Security-
-      Policy) noch nicht umgesetzt (bewusst zurückgestellt; Security-Header,
+      Policy) im Code umgesetzt (`config/csp.py`, Nonce für Skripte, `CSP_MODE`
+      `off`/`report-only`/`enforce`, Standard `report-only`; Branch `feature-csp`,
+      lokal in Chromium geprüft). **Offen:** Deploy, auf dem Server Browser-Konsole
+      auf Verstöße prüfen, dann `CSP_MODE=enforce` in der `.env`; später Inline-
+      Styles abbauen (`style-src 'unsafe-inline'` entfernen). Security-Header,
       HTTPS-Härtung, Registrierungs-Policy, Brute-Force-Schutz und
-      Dependency-Audit sind bereits live – siehe `SICHERHEIT.md`)
+      Dependency-Audit sind bereits live – siehe `SICHERHEIT.md`
 
 ### Danach → Phase 10 – FAOR + FAIR-CAM (@neoprehn)
 - [ ] Einbindung der FAOR-Logik in die Webseite

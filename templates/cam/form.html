@@ -216,7 +216,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 // Kill-Chain als interaktiver, draggable Graph (Cytoscape.js, lokal vendored unter
 // static/vendor/cytoscape/ - analog zum Graph-Tab in iam/frontend/analysis.html,
 // dort aus Lizenzgruenden Cytoscape statt Neo4js NVL). preset-Layout: das Backend

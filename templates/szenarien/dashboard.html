@@ -95,7 +95,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/i18n-dashboard.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 // "Gemeinsam berechnen" erst ab 2 ausgewählten Szenarien aktivieren.
 (function () {
     var checks = document.querySelectorAll('.meta-check');

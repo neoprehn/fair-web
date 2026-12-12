@@ -181,7 +181,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 // Annahmen-Modal: Inhalt aus den data-Attributen des geklickten Knopfs befüllen
 // (dasselbe Muster wie szenarien/detail.html).
 (function () {

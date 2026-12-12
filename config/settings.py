@@ -36,6 +36,12 @@ X_FRAME_OPTIONS = "DENY"
 # (request.is_secure() == True). Sonst Redirect-Schleife (SSL_REDIRECT) bzw.
 # nicht gesetzte Secure-Cookies. ---
 SECURE_HTTPS = env.bool("SECURE_HTTPS", default=False)
+
+# --- Content-Security-Policy (config/csp.py). Betriebsart per CSP_MODE in der .env:
+# "off" | "report-only" (Standard: blockiert nichts, Verstöße nur in der
+# Browser-Konsole) | "enforce". Erst nach Kontrolle der Konsole auf "enforce". ---
+CSP_MODE = env.str("CSP_MODE", default="report-only")
+
 if SECURE_HTTPS:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
@@ -65,6 +71,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "config.csp.CspMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -101,6 +108,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.admin_bereich.context_processors.waehrung",
+                "config.csp.csp",
             ],
         },
     },

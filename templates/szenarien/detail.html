@@ -280,7 +280,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/i18n-szenario-detail.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 // Annahmen/Quellentext-Modal: Inhalt aus den data-Attributen des geklickten Knopfs befüllen.
 (function () {
     var modal = document.getElementById('annahmen-modal');

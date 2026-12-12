@@ -75,7 +75,7 @@
 </fieldset>
 
 {% if original %}{{ original.unternehmens_risikotoleranz|json_script:"rt-init" }}{% endif %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     var typeSel = document.getElementById('rt-type');
     if (!typeSel) return;
