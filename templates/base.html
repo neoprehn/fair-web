@@ -4,13 +4,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script>
+    <script nonce="{{ csp_nonce }}">
         // Theme früh setzen (verhindert Flackern): localStorage > Standard 'dark'.
         (function () {
             try {
                 var t = localStorage.getItem('fairTheme');
                 if (t !== 'light' && t !== 'dark') t = 'dark';
                 document.documentElement.setAttribute('data-bs-theme', t);
+                // Menü-Layout: 'top' (klassische Leiste, Standard) oder 'side' (moderne Seitenleiste).
+                document.documentElement.setAttribute('data-nav', localStorage.getItem('fairNav') === 'side' ? 'side' : 'top');
+                document.documentElement.setAttribute('data-nav-collapsed', localStorage.getItem('fairNavCollapsed') === '1' ? 'true' : 'false');
             } catch (e) {}
         })();
     </script>
@@ -156,6 +159,41 @@
         .theme-icon-dark, .theme-icon-light { display: none; }
         [data-bs-theme="dark"] .theme-icon-light { display: inline; }
         [data-bs-theme="light"] .theme-icon-dark { display: inline; }
+        /* Menü-Layout: Seitenleiste (modern). Standard bleibt die obere Leiste (data-nav="top").
+           Die Seitenleiste ist nur ab lg sichtbar; darunter greift immer die klassische Leiste. */
+        .app-shell { display: flex; flex: 1 1 auto; min-width: 0; }
+        .app-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+        .app-sidebar { display: none; }
+        #nav-toggle { display: none; }
+        .side-ico { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        @media (min-width: 992px) {
+            #nav-toggle { display: inline-flex; }
+            html[data-nav="side"] .navbar { position: sticky; top: 0; z-index: 1030; }
+            html[data-nav="side"] .navbar .navbar-nav,
+            html[data-nav="side"] .navbar .nav-menu-dd { display: none; }
+            html[data-nav="side"] .app-sidebar {
+                display: flex; flex-direction: column; position: sticky; top: 70px; align-self: flex-start;
+                height: calc(100vh - 82px); margin: .75rem 0 .75rem .75rem; padding: .75rem .5rem;
+                width: 15rem; flex: 0 0 15rem; overflow-y: auto; overflow-x: hidden;
+                background: var(--bg-2); border: 1px solid var(--border); border-radius: 1rem;
+                box-shadow: var(--card-shadow); transition: width .2s, flex-basis .2s;
+            }
+            html[data-nav="side"][data-nav-collapsed="true"] .app-sidebar { width: 4rem; flex-basis: 4rem; }
+        }
+        .side-group { margin-bottom: .75rem; }
+        .side-group-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--txt-dim); padding: .25rem .65rem; white-space: nowrap; }
+        .side-link {
+            display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; border-radius: .65rem;
+            color: var(--txt-muted); text-decoration: none; white-space: nowrap; transition: background .15s, color .15s;
+        }
+        .side-link:hover { background: var(--bg-3); color: var(--txt); }
+        .side-link.active { background: var(--bg-3); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+        .side-collapse { margin-top: auto; border: 0; background: transparent; width: 100%; text-align: left; cursor: pointer; }
+        .side-collapse .side-ico { transition: transform .2s; }
+        html[data-nav-collapsed="true"] .side-collapse .side-ico { transform: rotate(180deg); }
+        html[data-nav-collapsed="true"] .side-label,
+        html[data-nav-collapsed="true"] .side-group-label { display: none; }
+        html[data-nav-collapsed="true"] .side-link { justify-content: center; padding-left: 0; padding-right: 0; }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
@@ -183,12 +221,17 @@
                 </svg>
                 <span class="theme-label"></span>
             </button>
+            <button type="button" id="nav-toggle" class="btn btn-outline-secondary btn-sm align-items-center gap-2 me-2"
+                    data-i18n-title="nav_layout_titel" title="Menü-Layout umschalten">
+                <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+                <span class="nav-toggle-label" data-i18n="nav_layout_seitenleiste">Seitenleiste</span>
+            </button>
             <button type="button" id="lang-toggle" class="btn btn-outline-secondary btn-sm me-2"
                     title="Sprache umschalten / Switch language">
                 <span class="lang-label">EN</span>
             </button>
             {% if user.is_authenticated %}
-            <div class="dropdown">
+            <div class="dropdown nav-menu-dd">
                 <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-2"
                         type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -232,6 +275,64 @@
     </div>
 </nav>
 
+<div class="app-shell">
+<aside class="app-sidebar" id="app-sidebar" aria-label="Navigation">
+    <div class="side-group">
+        <div class="side-group-label" data-i18n="nav_gruppe_funktion">Funktion</div>
+        <a class="side-link" href="{% url 'start' %}" title="Start">
+            <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+            <span class="side-label" data-i18n="nav_start">Start</span>
+        </a>
+        <a class="side-link" href="{% url 'szenarien:dashboard' %}" title="Szenarien">
+            <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+            <span class="side-label" data-i18n="nav_szenarien">Szenarien</span>
+        </a>
+        <a class="side-link" href="{% url 'szenarien:vergleich_list' %}" title="Vergleiche">
+            <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>
+            <span class="side-label" data-i18n="nav_vergleiche">Vergleiche</span>
+        </a>
+        <a class="side-link" href="{% url 'cam:dashboard' %}" title="FAIR-CAM">
+            <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg>
+            <span class="side-label">FAIR-CAM</span>
+        </a>
+    </div>
+    {% if user.is_authenticated %}
+    <div class="side-group">
+        <div class="side-group-label" data-i18n="nav_gruppe_system">System</div>
+        <a class="side-link" href="{% url 'hilfe' %}" title="Hilfe">
+            <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg>
+            <span class="side-label" data-i18n="menu_hilfe">Hilfe &amp; Bedienung</span>
+        </a>
+        <a class="side-link" href="{% url 'konten:ki_einstellungen' %}" title="KI">
+            <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+            <span class="side-label" data-i18n="menu_ki_einstellungen">KI-Einstellungen</span>
+        </a>
+        {% if user.is_staff %}
+            {% if perms.admin_bereich.change_appkonfiguration %}
+            <a class="side-link" href="{% url 'admin:admin_bereich_appkonfiguration_changelist' %}" title="App-Konfiguration">
+                <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/></svg>
+                <span class="side-label" data-i18n="menu_appkonfig">App-Konfiguration</span>
+            </a>
+            {% endif %}
+            {% if perms.szenarien.change_angreifertyp %}
+            <a class="side-link" href="{% url 'admin:szenarien_angreifertyp_changelist' %}" title="Angreifertypen">
+                <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+                <span class="side-label" data-i18n="menu_angreifertypen">Angreifertypen</span>
+            </a>
+            {% endif %}
+            <a class="side-link" href="{% url 'admin:index' %}" title="Admin">
+                <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                <span class="side-label" data-i18n="menu_admin">Admin-Bereich</span>
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+    <button type="button" id="side-collapse" class="side-link side-collapse" data-i18n-title="nav_einklappen" title="Ein-/Ausklappen">
+        <svg class="side-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        <span class="side-label" data-i18n="nav_einklappen">Einklappen</span>
+    </button>
+</aside>
+<div class="app-body">
 <main class="{% block container_class %}container-xxl{% endblock %} py-4 flex-grow-1">
     {% block content %}{% endblock %}
 </main>
@@ -242,9 +343,11 @@
         <a href="https://fair-web.readthedocs.io/de/latest/" target="_blank" rel="noopener" data-i18n="footer_doku">Dokumentation</a>
     </div>
 </footer>
+</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
     // Hell/Dunkel-Umschalter (Persistenz via localStorage).
     (function () {
         var btn = document.getElementById('theme-toggle');
@@ -260,6 +363,41 @@
             setzeLabel();
         });
     })();
+    // Menü-Layout-Umschalter: klassische obere Leiste <-> moderne Seitenleiste (localStorage).
+    (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById('nav-toggle');
+        var lbl = btn && btn.querySelector('.nav-toggle-label');
+        function modus() { return root.getAttribute('data-nav') === 'side' ? 'side' : 'top'; }
+        // Beschriftung zeigt das Ziel des Klicks (im Seitenleisten-Modus also "Obere Leiste").
+        function setzeLabel() {
+            if (!lbl) return;
+            lbl.setAttribute('data-i18n', modus() === 'side' ? 'nav_layout_oben' : 'nav_layout_seitenleiste');
+            if (window.fairApplyLang) window.fairApplyLang();
+        }
+        // Aktiven Eintrag markieren: längster passender Pfad-Präfix gewinnt.
+        var links = Array.prototype.slice.call(document.querySelectorAll('#app-sidebar a.side-link'));
+        var pfad = location.pathname, best = null, bestLen = -1;
+        links.forEach(function (a) {
+            var h = a.getAttribute('href');
+            var passt = (h === '/') ? pfad === '/' : pfad.indexOf(h) === 0;
+            if (passt && h.length > bestLen) { best = a; bestLen = h.length; }
+        });
+        if (best) { best.classList.add('active'); best.setAttribute('aria-current', 'page'); }
+        if (btn) btn.addEventListener('click', function () {
+            var next = modus() === 'side' ? 'top' : 'side';
+            root.setAttribute('data-nav', next);
+            try { localStorage.setItem('fairNav', next); } catch (e) {}
+            setzeLabel();
+        });
+        var col = document.getElementById('side-collapse');
+        if (col) col.addEventListener('click', function () {
+            var zu = root.getAttribute('data-nav-collapsed') !== 'true';
+            root.setAttribute('data-nav-collapsed', zu ? 'true' : 'false');
+            try { localStorage.setItem('fairNavCollapsed', zu ? '1' : '0'); } catch (e) {}
+        });
+        window.fairNavInit = setzeLabel;
+    })();
     // Chart-Farben (Text/Gitter) aus dem aktiven Theme – für Plotly im Hell/Dunkel-Modus.
     window.fairChartTxt = function () { return (getComputedStyle(document.documentElement).getPropertyValue('--txt-muted') || '#cbd5e1').trim(); };
     window.fairChartGrid = function () { return (getComputedStyle(document.documentElement).getPropertyValue('--border') || '#1e293b').trim(); };
@@ -269,7 +407,7 @@
 </script>
 <script src="{% static 'js/i18n.js' %}"></script>
 {% block extra_js %}{% endblock %}
-<script>window.fairApplyLang();</script>
+<script nonce="{{ csp_nonce }}">if (window.fairNavInit) window.fairNavInit(); window.fairApplyLang();</script>
 
 </body>
 </html>

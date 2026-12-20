@@ -295,7 +295,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/i18n-szenario-form.js' %}"></script>
-<script>
+<script nonce="{{ csp_nonce }}">
 // Zahl ins deutsche Format (Komma-Dezimal, Punkt-Tausender) – fürs Vorbefüllen.
 function formatDE(n) {
     if (n === null || n === undefined || n === '' || isNaN(n)) return '';
@@ -303,7 +303,7 @@ function formatDE(n) {
 }
 </script>
 {{ confidence_config|json_script:"confidence-config" }}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     var CONF = JSON.parse(document.getElementById('confidence-config').textContent);
     var form = document.getElementById('szenario-form');
@@ -478,7 +478,7 @@ function formatDE(n) {
 })();
 </script>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 // Loss-Form-Info-Modal: Titel/Text aus den data-Attributen des geklickten Knopfs befüllen.
 (function () {
     var modal = document.getElementById('verlustform-info-modal');
@@ -491,7 +491,7 @@ function formatDE(n) {
 </script>
 
 {{ risikotoleranz|json_script:"rt-init" }}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     var typeSel = document.getElementById('rt-type');
     if (!typeSel) return;
@@ -561,7 +561,7 @@ function formatDE(n) {
 })();
 </script>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 // Live-Vorschau der LEC: bei jeder Eingabe (debounced) eine schnelle Mini-Simulation.
 (function () {
     if (typeof Plotly === 'undefined') return;
@@ -644,7 +644,7 @@ function formatDE(n) {
 })();
 </script>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 // KI-Unterstützung: Offcanvas pro Feld (Beschreibung / Annahmen je Faktor).
 (function () {
     var url = "{% url 'szenarien:ki_vorschlag' %}";

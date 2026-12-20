@@ -45,7 +45,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     var infos = JSON.parse(document.getElementById('knoten-infos').textContent);
     var svg = document.querySelector('svg');

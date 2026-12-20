@@ -164,7 +164,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ csp_nonce }}">
 // Kill-Chain als interaktiver Graph (Cytoscape.js, read-only hier - kein Formular zum
 // Hinspringen, Draggen zum Erkunden bleibt möglich). Läuft unabhängig vom Lauf-Status:
 // die Struktur steht schon vor der Berechnung, Knoten bekommen nur dann eine zweite
@@ -296,7 +296,7 @@
 })();
 </script>
 {% if lauf.status == "fertig" %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     if (typeof Plotly === 'undefined') return;
     var lec = JSON.parse(document.getElementById('lec-data').textContent) || [];
@@ -364,7 +364,7 @@
 </script>
 {% endif %}
 {% if lauf.status == "angelegt" or lauf.status == "laeuft" %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
     var url = "{% url 'cam:status' lauf.pk %}";
     var bar = document.getElementById('fortschritt-bar');
